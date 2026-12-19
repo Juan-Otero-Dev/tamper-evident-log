@@ -1,10 +1,15 @@
 # Tamper-evident log
 
+An audit log where any edit, deletion or reshuffle shows, and the verifier names the exact record.
+
 Picture a refund log where a $40 refund quietly becomes $400 a month later, and the file looks exactly as clean as
-the day it was written. An audit log that can be edited without a trace is only a diary. This project is a small
-log that makes every change show. Each record carries the hash of the record before it, so editing, deleting or
+the day it was written. An audit log that can be edited without a trace is only a diary.
+
+This project is a small log that makes every change show. Each record carries the hash of the record before it, so editing, deleting or
 reordering anything breaks the chain at a spot the verifier can name, and a short receipt kept somewhere else catches
 the two tricks a chain alone cannot.
+
+![The demo run: an untouched log passes, and six kinds of tampering are each caught and named](docs/demo.png)
 
 SOC 2 auditors ask a company to show that its audit logs are protected from tampering. This is the core of that
 control, small enough to read in one sitting, with every way to break it covered by a test.
