@@ -1,4 +1,4 @@
-"""One test per way to tamper with a log, each checking that verify names the right record and the right kind."""
+"""One test per kind of tampering in the demo, each checking that verify names the right record and the right kind."""
 import json
 import tempfile
 import unittest

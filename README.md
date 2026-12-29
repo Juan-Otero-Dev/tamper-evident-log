@@ -6,13 +6,14 @@ names the exact record.
 Picture a refund log where a $40 refund quietly becomes $400 a month later, and the file looks exactly as clean as
 the day it was written. An audit log that can be edited without a trace is only a diary.
 
-This project is a small log that makes every change show. Each record carries the hash of the record before it, so editing, deleting or
-reordering anything breaks the chain at a spot the verifier can name, and a short receipt kept somewhere else catches
-the two tricks a chain alone cannot.
+This project is a small log that makes changes show, as long as you keep a receipt somewhere else. Each record carries
+the hash of the record before it, so an edit, a deletion, or a reshuffle breaks the chain at a spot the verifier can
+name. The receipt catches the two tricks a chain alone cannot: records cut from the end and a whole log rebuilt from
+scratch.
 
 ![The demo run: an untouched log passes, and six kinds of tampering are each caught and named](docs/demo.png)
 
-NIST's catalog of security controls asks for exactly this: protect audit information from unauthorized access,
+NIST's catalog of security controls asks for this: protect audit information from unauthorized access,
 modification, and deletion ([SP 800-53, control AU-9](https://csf.tools/reference/nist-sp-800-53/r5/au/au-9/)). This
 project shows one way to catch the last two, small enough to read in one sitting.
 
@@ -59,12 +60,15 @@ python3 -m ledger verify --receipt 10:46d4...
 python3 -m unittest discover tests
 ```
 
-There is one test for each way to tamper with a log, and each one checks the kind of break and the record it names.
+There is one test for each kind of tampering in the demo, and each one checks the kind of break and the record it names.
 
 ## What it is not
 
-A hash chain proves a log changed. It does not prove who wrote it or when, because anyone who can write the file can
-also build a fresh chain, which is exactly why the receipt exists. A production audit log would add signed
+A hash chain can show that a log changed. It does not prove who wrote it or when, because anyone who can write the
+file can also build a fresh chain, which is why the receipt exists. A receipt covers the records up to the one it
+names, so newer records need a newer receipt. Without a receipt, an empty or missing log passes the check.
+
+A production audit log would add signed
 timestamps from an outside authority (RFC 3161), a keyed hash so only the logging service can seal records, and
 receipts published to a place many people can see, the way Certificate Transparency logs work.
 
