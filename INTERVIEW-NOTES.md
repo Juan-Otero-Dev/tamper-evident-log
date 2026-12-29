@@ -32,11 +32,12 @@ to history has to come from outside the library, which is exactly what verify lo
 Each record is flushed and synced to disk before `append` returns. A record the app thinks it saved but the disk never
 got would be a gap that looks like tampering.
 
-## How it maps to SOC 2
+## Which rule it speaks to
 
-SOC 2 asks for audit logs that are protected from tampering and for monitoring that notices when something goes
-wrong. The chain and the receipt are the protection, and `verify` returning a failing exit code is what a scheduled
-check needs to raise an alert.
+NIST SP 800-53 has a control for this, AU-9, which asks for audit information to be protected from unauthorized access,
+modification, and deletion. This log helps with one part of that: it shows a modification or a deletion after the
+fact. It does not block either one, and it does not control who can read the file. `verify` returns a failing exit
+code, so a scheduled check can raise an alert.
 
 ## The honest limits
 

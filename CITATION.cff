@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 type: software
 title: "Tamper-evident log"
-abstract: "An append-only audit log where every record carries the hash of the one before it, so any change is caught."
+abstract: "An append-only audit log where every record carries the hash of the one before it, so an edit, a deletion, or a reshuffle shows when a receipt is kept somewhere else."
 authors:
   - family-names: Otero
     given-names: Juan
