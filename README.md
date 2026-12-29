@@ -1,6 +1,7 @@
 # Tamper-evident log
 
-An audit log where any edit, deletion or reshuffle shows, and the verifier names the exact record.
+An audit log where an edit, a deletion, or a reshuffle shows when you keep a receipt somewhere else, and the verifier
+names the exact record.
 
 Picture a refund log where a $40 refund quietly becomes $400 a month later, and the file looks exactly as clean as
 the day it was written. An audit log that can be edited without a trace is only a diary.
@@ -11,8 +12,9 @@ the two tricks a chain alone cannot.
 
 ![The demo run: an untouched log passes, and six kinds of tampering are each caught and named](docs/demo.png)
 
-SOC 2 auditors ask a company to show that its audit logs are protected from tampering. This is the core of that
-control, small enough to read in one sitting, with every way to break it covered by a test.
+NIST's catalog of security controls asks for exactly this: protect audit information from unauthorized access,
+modification, and deletion ([SP 800-53, control AU-9](https://csf.tools/reference/nist-sp-800-53/r5/au/au-9/)). This
+project shows one way to catch the last two, small enough to read in one sitting.
 
 ## See it in one minute
 
