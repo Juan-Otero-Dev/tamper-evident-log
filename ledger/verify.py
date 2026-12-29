@@ -2,13 +2,14 @@
 import json
 from dataclasses import dataclass
 
-from .log import START, records, seal
+from .log import START, contents, records, seal
+from .sign import ready, signed_by
 
 
 @dataclass(frozen=True)
 class Finding:
     ok: bool
-    kind: str     # intact, unreadable, deleted, reordered, edited, resealed, truncated or rewritten
+    kind: str     # intact, unreadable, deleted, reordered, edited, resealed, unsigned, forged, truncated or rewritten
     record: int   # the record number the finding points at, or 0 when the whole log is intact
     message: str
 
@@ -21,8 +22,10 @@ def parse(receipt):
     return int(number), digest
 
 
-def verify(path, receipt=None):
+def verify(path, receipt=None, signers=None):
     # shortcut: reads the whole log into memory, which is fine up to a few hundred thousand records
+    if signers:
+        ready(signers)
     lines = records(path)
     parsed = []
     for line in lines:
@@ -45,14 +48,19 @@ def verify(path, receipt=None):
             return Finding(False, "deleted", expected,
                            f"Record {expected} is missing. It was deleted from between record {expected - 1} "
                            f"and record {seq}.")
-        body = {k: v for k, v in record.items() if k != "hash"}
-        if seal(body) != record["hash"]:
+        if seal(contents(record)) != record["hash"]:
             return Finding(False, "edited", seq,
                            f"Record {seq} was edited. Its contents no longer match its own hash.")
         if record["prev"] != previous:
             return Finding(False, "resealed", seq - 1,
                            f"Record {seq - 1} was changed and its hash rebuilt to hide it. Record {seq} still "
                            f"points at the original.")
+        if signers and "signature" not in record:
+            return Finding(False, "unsigned", seq, f"Record {seq} is not signed, so nothing shows who wrote it.")
+        if signers and not signed_by(record, signers):
+            return Finding(False, "forged", seq,
+                           f"Record {seq} says {record.get('actor')} wrote it, but no key listed for that name "
+                           f"signed it.")
         seen[seq] = record["hash"]
         previous, expected = record["hash"], expected + 1
 
@@ -67,7 +75,7 @@ def verify(path, receipt=None):
             return Finding(False, "rewritten", number,
                            f"Record {number} does not match the receipt. The chain holds together, so the log was "
                            f"rebuilt after the receipt was taken.")
+    good = f"All {last} records are intact and signed by their writers" if signers else f"All {last} records are intact"
     if receipt:
-        return Finding(True, "intact", 0, f"All {last} records are intact and match the receipt.")
-    return Finding(True, "intact", 0, f"All {last} records are intact. Without a receipt, removed records at the "
-                                      f"end would not show.")
+        return Finding(True, "intact", 0, f"{good} and match the receipt.")
+    return Finding(True, "intact", 0, f"{good}. Without a receipt, removed records at the end would not show.")
